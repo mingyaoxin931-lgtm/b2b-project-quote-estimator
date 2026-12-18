@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2B Project Quote &amp; Scope Margin Estimator | Northpine</title>
+<meta name="description" content="Free estimator for freelancers and small agencies: price deliverables by hours or fixed fee, add a scope-creep buffer, overhead and rush fee, hit a target net margin, and split the quote into milestone payments. Runs 100% locally in your browser." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314532d'/%3E%3Cpath d='M9 7h14v3H12v5h8a5 5 0 0 1 0 10H9v-3h11a2 2 0 0 0 0-4h-8V7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--navy:#0f1f35;--ink:#12263f;--blue:#2563eb;--green:#16a34a;--teal:#0f766e;--amber:#d97706;--red:#dc2626;--muted:#52637a;--line:#e2e8f0;--bg:#f7f9fc;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(255,255,255,.95);border-bottom:1px solid var(--line);z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px;flex-wrap:wrap;padding:8px 0}
+.logo{font-weight:800;font-size:19px;letter-spacing:.02em}
+.logo span{color:var(--teal)}
+.nav nav{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.nav nav a{margin-left:16px;color:var(--ink);font-weight:600;font-size:14px}
+.hero{padding:40px 0 14px}
+.eyebrow{color:var(--teal);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:36px;line-height:1.12;margin:10px 0 12px}
+.lead{font-size:18px;color:var(--muted);max-width:860px;margin:0}
+.local-pill{display:inline-block;margin-top:14px;background:#dcfce7;color:#166534;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px}
+.calc{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start;padding:18px 0 36px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.panel h2{font-size:21px;margin:0 0 6px}
+.panel h3{font-size:15px;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.results-panel{position:sticky;top:76px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.btn{display:inline-block;border:0;cursor:pointer;border-radius:10px;padding:10px 15px;font-weight:700;font-size:14px;font-family:inherit}
+.btn-sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-ghost{background:#eef2f7;color:var(--ink)}
+.btn-danger{background:#fee2e2;color:#991b1b}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.field{margin-bottom:12px;min-width:0}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field input[type=text],.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;font-size:15px;font-family:inherit;color:var(--ink);background:#fff}
+.field textarea{min-height:64px;resize:vertical}
+.input-row{display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:10px;background:#fffbeb;overflow:hidden}
+.input-row:focus-within,.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15);outline:none}
+.input-row span{padding:0 9px;color:var(--muted);font-weight:700}
+.input-row input{flex:1;min-width:0;border:0;background:transparent;padding:9px 6px;font-size:15px;font-family:inherit;color:var(--ink);outline:none}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.items{width:100%;border-collapse:collapse;font-size:14px;min-width:600px;table-layout:fixed}
+table.items td:last-child,table.items th:last-child{width:38px;padding-left:2px;padding-right:4px;text-align:center}
+table.items td{padding:6px 4px}
+table.items th{background:#f1f5f9;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px}
+table.items td{padding:6px 6px;border-top:1px solid var(--line);vertical-align:middle}
+table.items input,table.items select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:7px 7px;font-size:14px;font-family:inherit;color:var(--ink);background:#fffbeb}
+table.items input:disabled{background:#f1f5f9;color:#94a3b8}
+table.items td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;padding-right:10px}
+.row-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.base-line{margin-left:auto;font-size:14px;color:var(--muted)}
+.base-line strong{color:var(--ink)}
+.ms-options{display:flex;gap:8px;flex-wrap:wrap}
+.ms-options label{display:flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;background:#fff}
+.ms-options input{accent-color:var(--teal)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfdff;min-width:0}
+.kpi.main{grid-column:1 / -1;background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border-color:#0f766e}
+.kpi.main .k-label,.kpi.main .k-sub,.kpi.main .k-formula{color:#ccfbf1}
+.kpi .k-label{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .k-value{font-size:26px;font-weight:800;margin:4px 0 2px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.kpi.main .k-value{font-size:36px}
+.kpi .k-sub{font-size:13px;color:#334155}
+.kpi .k-formula{font-size:12px;color:var(--muted);margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.kpi.alert{border-color:#fca5a5;background:#fef2f2}
+.kpi.warn{border-color:#fcd34d;background:#fffbeb}
+.neg{color:var(--red)}
+table.bd{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.bd td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.bd td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+table.bd tr.total td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+table.bd tr.sub td{color:var(--muted)}
+.notice{font-size:13.5px;border-radius:10px;padding:10px 12px;margin-top:12px}
+.notice.warn{background:#fef3c7;color:#92400e}
+.notice.err{background:#fee2e2;color:#991b1b}
+.notice.info{background:#eff6ff;color:#1e3a8a}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.status{font-size:13px;color:var(--teal);font-weight:700;margin-top:8px;min-height:20px}
+#json-box{width:100%;min-height:120px;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;display:none}
+#json-box.show{display:block}
+.how{padding:10px 0 40px}
+.how h2{font-size:26px;margin:0 0 8px}
+.how .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.how .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.how h3{margin:0 0 8px;font-size:17px}
+.how code,pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+pre{background:#0f1f35;color:#e2e8f0;border-radius:12px;padding:14px;overflow-x:auto;font-size:13px;line-height:1.5}
+.how ul{padding-left:20px;margin:6px 0}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13.5px;background:#fff}
+@media (max-width:960px){.calc{grid-template-columns:1fr}.results-panel{position:static}.how .grid{grid-template-columns:1fr}}
+@media (max-width:600px){.grid2,.grid3,.kpis{grid-template-columns:1fr}h1{font-size:28px}}
+@media print{header,.presets,.actions,.row-actions,.how,footer,.no-print{display:none!important}.results-panel{position:static}.calc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="container nav">
+  <div class="logo">Northpine <span>· Quote Estimator</span></div>
+  <nav><a href="#estimator">Estimator</a><a href="#how-it-works">How it works</a><a href="https://github.com/mingyaoxin931-lgtm/b2b-project-quote-estimator">GitHub</a><a href="https://northpine-g01-b2b-quotes.pages.dev/">Northpine B2B</a></nav>
+</div></header>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow">Free tool for freelancers &amp; small agencies</div>
+    <h1>B2B Project Quote &amp; Scope Margin Estimator</h1>
+    <p class="lead">List your deliverables, price them by hours or as fixed fees, add a buffer for scope creep and revisions, cover payment fees and overhead, and work backwards from the net margin you actually want. You get a client-ready quote total, your effective hourly rate, net profit, and a milestone payment split that adds up to the cent.</p>
+    <span class="local-pill">Runs 100% in your browser · nothing is uploaded · works offline</span>
+  </section>
+
+  <div class="calc" id="estimator">
+    <section class="panel" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">1 · Project &amp; scope</h2>
+      <div class="presets" role="group" aria-label="Sample presets">
+        <button type="button" class="btn btn-ghost btn-sm" id="preset-freelance" data-preset="freelance">Sample: Freelance website</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="preset-agency" data-preset="agency">Sample: Agency brand sprint</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="preset-rush" data-preset="rush">Sample: Rush landing page</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="preset-reset" data-preset="reset">Reset</button>
+      </div>
+      <p class="hint" style="margin-top:-8px">Samples are fictional examples to show how the math works.</p>
+
+      <div class="grid3">
+        <div class="field"><label for="project">Project name</label><input type="text" id="project" maxlength="120" placeholder="e.g. Marketing website redesign"></div>
+        <div class="field"><label for="client">Client (optional)</label><input type="text" id="client" maxlength="120" placeholder="e.g. Acme Co."></div>
+        <div class="field"><label for="currency">Currency</label>
+          <select id="currency">
+            <option value="USD">USD – US dollar</option>
+            <option value="EUR">EUR – Euro</option>
+            <option value="GBP">GBP – British pound</option>
+            <option value="CAD">CAD – Canadian dollar</option>
+            <option value="AUD">AUD – Australian dollar</option>
+            <option value="CNY">CNY – Chinese yuan</option>
+            <option value="HKD">HKD – Hong Kong dollar</option>
+            <option value="JPY">JPY – Japanese yen</option>
+            <option value="MXN">MXN – Mexican peso</option>
+            <option value="SGD">SGD – Singapore dollar</option>
+          </select>
+          <div class="hint">Label only; no currency conversion.</div>
+        </div>
+      </div>
+
+      <h3>Deliverables &amp; tasks</h3>
+      <div class="table-wrap">
+        <table class="items" id="items-table">
+          <thead><tr>
+            <th>Deliverable / task</th>
+            <th style="width:84px">Pricing</th>
+            <th style="width:52px">Qty</th>
+            <th style="width:66px">Hours (each)</th>
+            <th style="width:68px">Rate / hr</th>
+            <th style="width:76px">Fixed price (each)</th>
+            <th style="width:84px;text-align:right">Line total</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="items-body"></tbody>
+        </table>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn btn-teal btn-sm" id="add-item">+ Add deliverable</button>
+        <span class="base-line">Base scope: <strong id="base-preview">–</strong> · <strong id="hours-preview">–</strong> h</span>
+      </div>
+      <p class="hint">Hourly lines = qty × hours × rate. Fixed lines = qty × fixed price. Fixed lines can still carry estimated hours so your effective hourly rate stays honest.</p>
+
+      <h3>Buffers, fees &amp; margin</h3>
+      <div class="grid2">
+        <div class="field"><label for="buffer">Scope-creep / revision buffer (%)</label>
+          <div class="input-row"><input type="number" id="buffer" min="0" max="200" step="1" inputmode="decimal"><span>%</span></div>
+          <div class="hint">Extra hours or effort you expect beyond the written scope. 0–200%.</div></div>
+        <div class="field"><label for="overhead">Payment processing / overhead (%)</label>
+          <div class="input-row"><input type="number" id="overhead" min="0" max="50" step="0.1" inputmode="decimal"><span>%</span></div>
+          <div class="hint">Share of the client payment lost to card/platform fees, plus overhead you want covered. 0–50%.</div></div>
+        <div class="field"><label for="rush">Rush multiplier</label>
+          <div class="input-row"><input type="number" id="rush" min="1" max="5" step="0.05" inputmode="decimal"><span>×</span></div>
+          <div class="hint">1.00 = normal timeline. 1.25 = +25% rush fee. 1–5.</div></div>
+        <div class="field"><label for="margin">Target net margin (%)</label>
+          <div class="input-row"><input type="number" id="margin" min="0" max="90" step="1" inputmode="decimal"><span>%</span></div>
+          <div class="hint">Net profit you want to keep, as a % of the client quote, after fees and overhead. 0–90%.</div></div>
+        <div class="field"><label for="rate">Blended hourly rate (cost of your time)</label>
+          <div class="input-row"><span id="rate-cur">USD</span><input type="number" id="rate" min="0" step="1" inputmode="decimal"></div>
+          <div class="hint">Default rate for new hourly lines, and the cost rate for estimated hours on fixed-price lines.</div></div>
+        <div class="field"><label for="rounding">Round client quote up to</label>
+          <select id="rounding">
+            <option value="0.01">Exact (to the cent)</option>
+            <option value="1">Whole unit (e.g. $1)</option>
+            <option value="5">Nearest 5</option>
+            <option value="10">Nearest 10</option>
+            <option value="50">Nearest 50</option>
+            <option value="100">Nearest 100</option>
+          </select>
+          <div class="hint">Rounding up never lowers your margin.</div></div>
+      </div>
+
+      <h3>Deposit &amp; milestone split</h3>
+      <div class="ms-options" role="radiogroup" aria-label="Milestone split">
+        <label><input type="radio" name="ms" value="50/50"> 50 / 50</label>
+        <label><input type="radio" name="ms" value="40/30/30"> 40 / 30 / 30</label>
+        <label><input type="radio" name="ms" value="30/40/30"> 30 / 40 / 30</label>
+        <label><input type="radio" name="ms" value="25x4"> 25 / 25 / 25 / 25</label>
+        <label><input type="radio" name="ms" value="100"> 100% upfront</label>
+        <label><input type="radio" name="ms" value="custom"> Custom</label>
+      </div>
+      <div class="field" id="custom-wrap" style="margin-top:10px;display:none"><label for="custom">Custom split (percentages, separated by / or commas)</label>
+        <input type="text" id="custom" placeholder="e.g. 30/30/40" maxlength="80"></div>
+
+      <h3>Scope notes (optional)</h3>
+      <div class="grid2">
+        <div class="field"><label for="included">Included in scope</label><textarea id="included" maxlength="2000" placeholder="One item per line, e.g.&#10;2 rounds of revisions&#10;Responsive build on 5 pages"></textarea></div>
+        <div class="field"><label for="excluded">Out of scope</label><textarea id="excluded" maxlength="2000" placeholder="One item per line, e.g.&#10;Copywriting&#10;Ongoing hosting"></textarea></div>
+      </div>
+    </section>
+
+    <section class="panel results-panel" aria-labelledby="results-title" aria-live="polite">
+      <h2 id="results-title">2 · Quote</h2>
+      <div id="messages"></div>
+      <div class="kpis">
+        <div class="kpi main"><div class="k-label">Client quote total</div><div class="k-value" id="k-quote">–</div><div class="k-sub" id="k-quote-sub"></div><div class="k-formula">Delivery cost ÷ (1 − overhead % − target margin %)</div></div>
+        <div class="kpi" id="kpi-eff"><div class="k-label">Effective hourly rate</div><div class="k-value" id="k-eff">–</div><div class="k-sub" id="k-eff-sub"></div></div>
+        <div class="kpi" id="kpi-profit"><div class="k-label">Net profit &amp; margin</div><div class="k-value" id="k-profit">–</div><div class="k-sub" id="k-profit-sub"></div></div>
+      </div>
+
+      <h3>Price breakdown</h3>
+      <table class="bd" id="breakdown"><tbody></tbody></table>
+
+      <h3>Payment schedule</h3>
+      <table class="bd" id="milestones"><tbody></tbody></table>
+
+      <div class="actions no-print">
+        <button type="button" class="btn btn-primary" id="copy-md">Copy Markdown summary</button>
+        <button type="button" class="btn btn-ghost" id="copy-txt">Copy plain-text summary</button>
+        <button type="button" class="btn btn-ghost" id="export-json">Export JSON</button>
+        <button type="button" class="btn btn-ghost" id="import-json">Import JSON</button>
+        <button type="button" class="btn btn-ghost" id="download-json">Download JSON</button>
+        <button type="button" class="btn btn-ghost" id="print-btn">Print</button>
+      </div>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+      <div class="status" id="status" role="status"></div>
+      <textarea id="json-box" spellcheck="false" aria-label="JSON export / import"></textarea>
+      <div class="actions no-print" id="json-actions" style="display:none;margin-top:6px">
+        <button type="button" class="btn btn-teal btn-sm" id="apply-json">Apply JSON from box</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="hide-json">Hide</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="how" id="how-it-works">
+    <h2>How the quote is calculated</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>From scope to client price</h3>
+<pre><code>Base scope        = Σ hourly lines (qty × hours × rate)
+                  + Σ fixed lines (qty × fixed price)
+Buffered scope    = Base scope × (1 + buffer %)
+Delivery cost     = Buffered scope × rush multiplier
+Client quote      = Delivery cost ÷ (1 − overhead % − target margin %)
+                    (then rounded up to your chosen step)
+Fees &amp; overhead   = Client quote × overhead %
+Net profit        = Client quote − fees &amp; overhead − delivery cost
+Net margin        = Net profit ÷ client quote
+Effective hourly  = Client quote ÷ total estimated hours</code></pre>
+        <p>The margin is a share of the <em>price</em>, not a markup on cost. A 30% markup on a $1,000 cost gives $1,300, which is only a 23% margin. This tool solves for the margin you asked for.</p>
+      </div>
+      <div class="card">
+        <h3>Milestones that add up</h3>
+        <p>Each milestone is rounded to the cent on its own, which can leave the parts a cent or two off the total. The estimator gives any rounding difference to the largest milestone, so the schedule always adds up exactly to the client quote.</p>
+        <h3>Guardrails</h3>
+        <ul>
+          <li>Empty, invalid or negative inputs are treated as 0 (rush multiplier as 1.00).</li>
+          <li>If overhead % + target margin % reaches 100%, no finite price can hit that margin, so the tool says so instead of showing a nonsense number.</li>
+          <li>If a custom split doesn't add up to 100%, it's flagged and scaled proportionally.</li>
+          <li>Everything stays in your browser. Use Export JSON to save or share a scenario.</li>
+        </ul>
+        <p class="hint">Planning aid only. It doesn't replace a contract, a statement of work, or tax/accounting advice.</p>
+      </div>
+    </div>
+    <p style="margin-top:18px"><strong>Source code:</strong> <a href="https://github.com/mingyaoxin931-lgtm/b2b-project-quote-estimator">github.com/mingyaoxin931-lgtm/b2b-project-quote-estimator</a> (MIT license). <strong>Hosted version:</strong> <a href="https://northpine-g01-b2b-quotes.pages.dev/quote-estimator">northpine-g01-b2b-quotes.pages.dev/quote-estimator</a></p>
+  </section>
+</main>
+
+<footer><div class="container">© 2026 Mingyao Xin · MIT License · <a href="https://github.com/mingyaoxin931-lgtm/b2b-project-quote-estimator">Source on GitHub</a> · Planning aid only, not a contract or financial advice.</div></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var SCHEMA = "northpine-b2b-project-quote-estimator";
+  var VERSION = 1;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- pure helpers (also exposed for testing) ---------- */
+
+  function toNum(v) {
+    if (v === null || v === undefined) return { n: 0, empty: true, invalid: false };
+    var s = String(v).trim();
+    if (s === "") return { n: 0, empty: true, invalid: false };
+    var n = Number(s);
+    if (!isFinite(n)) return { n: 0, empty: false, invalid: true };
+    return { n: n, empty: false, invalid: false };
+  }
+
+  // Parse a non-negative number with optional clamp; records notes.
+  function clean(v, opts, notes, label) {
+    opts = opts || {};
+    var p = toNum(v);
+    var n = p.n;
+    if (p.invalid) { notes.push(label + ": \"" + String(v) + "\" isn't a number, treated as " + (opts.fallback !== undefined ? opts.fallback : 0) + "."); n = opts.fallback !== undefined ? opts.fallback : 0; }
+    if (n < (opts.min !== undefined ? opts.min : 0)) {
+      var lo = opts.min !== undefined ? opts.min : 0;
+      if (!p.empty) notes.push(label + ": " + n + " is below " + lo + ", treated as " + lo + ".");
+      n = lo;
+    }
+    if (opts.max !== undefined && n > opts.max) { notes.push(label + ": " + n + " is above " + opts.max + ", capped at " + opts.max + "."); n = opts.max; }
+    return n;
+  }
+
+  function roundCents(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function cents(x) { return Math.round((x + Number.EPSILON) * 100); }
+
+  function parseSplit(str) {
+    var parts = String(str || "").split(/[\/,;+\s]+/).filter(function (s) { return s !== ""; });
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var n = Number(parts[i].replace("%", ""));
+      if (!isFinite(n) || n < 0) return null;
+      out.push(n);
+    }
+    return out;
+  }
+
+  var PRESET_SPLITS = {
+    "50/50": [50, 50],
+    "40/30/30": [40, 30, 30],
+    "30/40/30": [30, 40, 30],
+    "25x4": [25, 25, 25, 25],
+    "100": [100]
+  };
+
+  function milestoneLabels(n, split) {
+    if (n === 1) return [split === "100" ? "Full payment upfront" : "Single payment"];
+    var labels = ["Deposit (to start)"];
+    for (var i = 1; i < n - 1; i++) labels.push("Milestone " + (i + 1));
+    labels.push("Final payment (on delivery)");
+    return labels;
+  }
+
+  // Split totalCents across pcts; rounding remainder goes to the largest share.
+  function splitCents(totalCents, pcts) {
+    var sum = pcts.reduce(function (a, b) { return a + b; }, 0);
+    var parts = pcts.map(function (p) { return Math.round(totalCents * p / sum); });
+    var diff = totalCents - parts.reduce(function (a, b) { return a + b; }, 0);
+    var idx = 0;
+    for (var i = 1; i < pcts.length; i++) if (pcts[i] > pcts[idx]) idx = i;
+    parts[idx] += diff;
+    return parts;
+  }
+
+  function calculate(state) {
+    var notes = [], errors = [];
+    var rate = clean(state.rate, {}, notes, "Blended hourly rate");
+    var buffer = clean(state.buffer, { max: 200 }, notes, "Scope buffer");
+    var overhead = clean(state.overhead, { max: 50 }, notes, "Overhead");
+    var rush = clean(state.rush, { min: 1, max: 5, fallback: 1 }, notes, "Rush multiplier");
+    var target = clean(state.margin, { max: 90 }, notes, "Target net margin");
+    var step = Number(state.rounding);
+    if (!(step > 0) || !isFinite(step)) step = 0.01;
+
+    var items = Array.isArray(state.items) ? state.items : [];
+    var lines = [], base = 0, hours = 0;
+    items.forEach(function (it, i) {
+      var label = "Line " + (i + 1) + (it.name ? " (" + String(it.name).slice(0, 40) + ")" : "");
+      var type = it.type === "fixed" ? "fixed" : "hourly";
+      var qty = clean(it.qty, {}, notes, label + " qty");
+      var h = clean(it.hours, {}, notes, label + " hours");
+      var r = (it.rate === "" || it.rate === null || it.rate === undefined) ? rate : clean(it.rate, {}, notes, label + " rate");
+      var fixed = clean(it.amount, {}, notes, label + " fixed price");
+      var lineHours = qty * h;
+      var lineTotal, lineCost;
+      if (type === "hourly") {
+        lineTotal = qty * h * r;
+        lineCost = lineTotal;
+      } else {
+        lineTotal = qty * fixed;
+        lineCost = lineHours > 0 ? lineHours * rate : lineTotal;
+      }
+      base += lineTotal;
+      hours += lineHours;
+      lines.push({ name: String(it.name || "").trim() || ("Deliverable " + (i + 1)), type: type, qty: qty, hours: h, rate: r, amount: fixed, lineHours: lineHours, lineTotal: lineTotal, lineCost: lineCost });
+    });
+
+    var buffered = base * (1 + buffer / 100);
+    var delivery = buffered * rush;
+    var denom = 1 - overhead / 100 - target / 100;
+    var feasible = denom > 1e-9;
+    var rawQuote = 0, quote = 0;
+    if (!feasible) {
+      errors.push("Overhead (" + overhead + "%) + target margin (" + target + "%) is 100% or more, so no price can reach that margin. Lower one of them.");
+    } else {
+      rawQuote = delivery / denom;
+      var stepC = cents(step);
+      quote = Math.ceil(cents(rawQuote) / stepC - 1e-9) * stepC / 100;
+      if (quote === 0 && rawQuote > 0) quote = 0.01;
+    }
+    quote = roundCents(quote);
+    var fees = feasible ? roundCents(quote * overhead / 100) : 0;
+
+    // Profit on the listed prices (what the client pays for)
+    var profit = feasible ? roundCents(quote - fees - delivery) : 0;
+    var netMargin = feasible && quote > 0 ? profit / quote * 100 : null;
+
+    // Profit on estimated labour cost (fixed lines with hours cost hours × blended rate)
+    var labourBase = lines.reduce(function (a, l) { return a + l.lineCost; }, 0);
+    var labourDelivery = labourBase * (1 + buffer / 100) * rush;
+    var labourProfit = feasible ? roundCents(quote - fees - labourDelivery) : 0;
+    var labourMargin = feasible && quote > 0 ? labourProfit / quote * 100 : null;
+    var hasFixedHours = lines.some(function (l) { return l.type === "fixed" && l.lineHours > 0; });
+
+    var effRate = hours > 0 && feasible ? quote / hours : null;
+    var netPerHour = hours > 0 && feasible ? (hasFixedHours ? labourProfit : profit) / hours : null;
+
+    // Milestones
+    var splitKey = state.split || "40/30/30";
+    var pcts, splitNote = null;
+    if (splitKey === "custom") {
+      pcts = parseSplit(state.custom);
+      if (!pcts || !pcts.length || pcts.reduce(function (a, b) { return a + b; }, 0) <= 0) {
+        pcts = [50, 50];
+        splitNote = "Custom split is empty or invalid, using 50 / 50.";
+      } else {
+        pcts = pcts.filter(function (p) { return p > 0; });
+        var s = pcts.reduce(function (a, b) { return a + b; }, 0);
+        if (Math.abs(s - 100) > 0.001) splitNote = "Custom split adds up to " + roundCents(s) + "%, so it was scaled proportionally to 100%.";
+      }
+    } else {
+      pcts = PRESET_SPLITS[splitKey] || PRESET_SPLITS["40/30/30"];
+      if (!PRESET_SPLITS[splitKey]) splitKey = "40/30/30";
+    }
+    var sumPct = pcts.reduce(function (a, b) { return a + b; }, 0);
+    var parts = feasible ? splitCents(cents(quote), pcts) : pcts.map(function () { return 0; });
+    var labels = milestoneLabels(pcts.length, splitKey);
+    var milestones = pcts.map(function (p, i) { return { label: labels[i], pct: p / sumPct * 100, amount: parts[i] / 100 }; });
+
+    return {
+      currency: state.currency || "USD",
+      project: String(state.project || "").trim(),
+      client: String(state.client || "").trim(),
+      inputs: { rate: rate, buffer: buffer, overhead: overhead, rush: rush, target: target, step: step, split: splitKey },
+      lines: lines,
+      base: roundCents(base),
+      bufferAmount: roundCents(buffered - base),
+      buffered: roundCents(buffered),
+      rushAmount: roundCents(delivery - buffered),
+      delivery: roundCents(delivery),
+      feasible: feasible,
+      rawQuote: rawQuote,
+      quote: quote,
+      roundingAdded: feasible ? roundCents(quote - rawQuote) : 0,
+      fees: fees,
+      profit: profit,
+      netMargin: netMargin,
+      labourDelivery: roundCents(labourDelivery),
+      labourProfit: labourProfit,
+      labourMargin: labourMargin,
+      hasFixedHours: hasFixedHours,
+      hours: hours,
+      effRate: effRate,
+      netPerHour: netPerHour,
+      milestones: milestones,
+      splitNote: splitNote,
+      notes: notes,
+      errors: errors,
+      included: String(state.included || ""),
+      excluded: String(state.excluded || "")
+    };
+  }
+
+  /* ---------- formatting ---------- */
+
+  function money(x, cur) {
+    if (x === null || x === undefined || !isFinite(x)) return "–";
+    try { return new Intl.NumberFormat("en-US", { style: "currency", currency: cur || "USD", currencyDisplay: "narrowSymbol" }).format(x); }
+    catch (e) { return (cur || "") + " " + x.toFixed(2); }
+  }
+  function plainMoney(x, cur) { return (cur || "USD") + " " + (Math.round(x * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function pct(x, d) { if (x === null || x === undefined || !isFinite(x)) return "–"; return (Math.round(x * Math.pow(10, d === undefined ? 1 : d)) / Math.pow(10, d === undefined ? 1 : d)).toString() + "%"; }
+  function num(x) { return (Math.round(x * 100) / 100).toString(); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function mdCell(s) { return String(s).replace(/\|/g, "\\|").replace(/\n/g, " "); }
+
+  /* ---------- state <-> DOM ---------- */
+
+  var items = [];
+
+  function readState() {
+    var split = "40/30/30";
+    var radios = document.querySelectorAll('input[name="ms"]');
+    for (var i = 0; i < radios.length; i++) if (radios[i].checked) split = radios[i].value;
+    return {
+      project: $("project").value, client: $("client").value, currency: $("currency").value,
+      items: items.map(function (it) { return { name: it.name, type: it.type, qty: it.qty, hours: it.hours, rate: it.rate, amount: it.amount }; }),
+      buffer: $("buffer").value, overhead: $("overhead").value, rush: $("rush").value, margin: $("margin").value,
+      rate: $("rate").value, rounding: $("rounding").value, split: split, custom: $("custom").value,
+      included: $("included").value, excluded: $("excluded").value
+    };
+  }
+
+  function newItem(o) {
+    o = o || {};
+    return { name: o.name || "", type: o.type === "fixed" ? "fixed" : "hourly", qty: o.qty === undefined ? "1" : String(o.qty), hours: o.hours === undefined ? "" : String(o.hours), rate: o.rate === undefined ? "" : String(o.rate), amount: o.amount === undefined ? "" : String(o.amount) };
+  }
+
+  function renderItems(result) {
+    var body = $("items-body");
+    body.innerHTML = "";
+    items.forEach(function (it, i) {
+      var tr = document.createElement("tr");
+      tr.setAttribute("data-index", String(i));
+      var line = result && result.lines[i] ? money(result.lines[i].lineTotal, result.currency) : "–";
+      var fixed = it.type === "fixed";
+      tr.innerHTML =
+        '<td><input type="text" data-k="name" aria-label="Deliverable name" maxlength="120" value="' + esc(it.name) + '" placeholder="e.g. Homepage design"></td>' +
+        '<td><select data-k="type" aria-label="Pricing type"><option value="hourly"' + (fixed ? "" : " selected") + '>Hourly</option><option value="fixed"' + (fixed ? " selected" : "") + '>Fixed</option></select></td>' +
+        '<td><input type="number" data-k="qty" aria-label="Quantity" min="0" step="1" inputmode="decimal" value="' + esc(it.qty) + '"></td>' +
+        '<td><input type="number" data-k="hours" aria-label="Hours each" min="0" step="0.25" inputmode="decimal" value="' + esc(it.hours) + '"' + (fixed ? ' placeholder="est."' : "") + '></td>' +
+        '<td><input type="number" data-k="rate" aria-label="Rate per hour" min="0" step="1" inputmode="decimal" value="' + esc(it.rate) + '" placeholder="blended"' + (fixed ? " disabled" : "") + '></td>' +
+        '<td><input type="number" data-k="amount" aria-label="Fixed price each" min="0" step="1" inputmode="decimal" value="' + esc(it.amount) + '"' + (fixed ? "" : " disabled") + '></td>' +
+        '<td class="num" data-line>' + esc(line) + '</td>' +
+        '<td><button type="button" class="btn btn-danger btn-sm" data-remove aria-label="Remove deliverable">✕</button></td>';
+      body.appendChild(tr);
+    });
+  }
+
+  function updateLineTotals(r) {
+    var rows = $("items-body").querySelectorAll("tr");
+    for (var i = 0; i < rows.length; i++) {
+      var cell = rows[i].querySelector("[data-line]");
+      if (cell && r.lines[i]) cell.textContent = money(r.lines[i].lineTotal, r.currency);
+    }
+  }
+
+  function render() {
+    var state = readState();
+    var r = calculate(state);
+    window.__g01Quote = { state: state, results: r };
+    var cur = r.currency;
+    $("rate-cur").textContent = cur;
+    $("custom-wrap").style.display = state.split === "custom" ? "" : "none";
+    updateLineTotals(r);
+    $("base-preview").textContent = money(r.base, cur);
+    $("hours-preview").textContent = num(r.hours);
+
+    var msgs = "";
+    r.errors.forEach(function (m) { msgs += '<div class="notice err">' + esc(m) + '</div>'; });
+    if (r.splitNote) msgs += '<div class="notice warn">' + esc(r.splitNote) + '</div>';
+    r.notes.forEach(function (m) { msgs += '<div class="notice warn">' + esc(m) + '</div>'; });
+    if (!r.lines.length) msgs += '<div class="notice info">Add at least one deliverable to build a quote.</div>';
+    $("messages").innerHTML = msgs;
+
+    $("k-quote").textContent = r.feasible ? money(r.quote, cur) : "Not possible";
+    $("k-quote-sub").textContent = r.feasible
+      ? ("Base scope " + money(r.base, cur) + (r.roundingAdded > 0.004 ? " · rounded up by " + money(r.roundingAdded, cur) : ""))
+      : "Overhead + target margin must be under 100%.";
+
+    $("k-eff").textContent = r.effRate === null ? "–" : money(r.effRate, cur) + "/h";
+    $("k-eff-sub").textContent = r.hours > 0
+      ? (num(r.hours) + " estimated hours" + (r.netPerHour !== null ? " · net " + money(r.netPerHour, cur) + "/h after fees" + (r.hasFixedHours ? " & labour cost" : " & delivery cost") : ""))
+      : "Add hours to hourly lines, or estimated hours on fixed lines.";
+
+    $("k-profit").textContent = r.feasible ? money(r.profit, cur) : "–";
+    $("k-profit").className = "k-value" + (r.feasible && r.profit < 0 ? " neg" : "");
+    $("k-profit-sub").textContent = r.feasible
+      ? ("Net margin " + pct(r.netMargin) + " of quote · target " + pct(r.inputs.target) + (r.hasFixedHours ? " · labour-cost view: " + money(r.labourProfit, cur) + " (" + pct(r.labourMargin) + ")" : ""))
+      : "";
+    $("kpi-profit").className = "kpi" + (r.feasible && r.netMargin !== null && r.netMargin + 0.05 < r.inputs.target ? " warn" : "");
+
+    var bd = [];
+    r.lines.forEach(function (l) {
+      var detail = l.type === "hourly"
+        ? num(l.qty) + " × " + num(l.hours) + " h × " + money(l.rate, cur)
+        : num(l.qty) + " × " + money(l.amount, cur) + " fixed" + (l.lineHours > 0 ? " (~" + num(l.lineHours) + " h)" : "");
+      bd.push('<tr class="sub"><td>' + esc(l.name) + '<br><span class="hint">' + esc(detail) + '</span></td><td>' + esc(money(l.lineTotal, cur)) + '</td></tr>');
+    });
+    bd.push('<tr><td>Base scope subtotal</td><td>' + esc(money(r.base, cur)) + '</td></tr>');
+    bd.push('<tr><td>Scope-creep / revision buffer (' + pct(r.inputs.buffer) + ')</td><td>+' + esc(money(r.bufferAmount, cur)) + '</td></tr>');
+    bd.push('<tr><td>Rush multiplier (' + num(r.inputs.rush) + '×)</td><td>+' + esc(money(r.rushAmount, cur)) + '</td></tr>');
+    bd.push('<tr><td>Delivery cost</td><td>' + esc(money(r.delivery, cur)) + '</td></tr>');
+    if (r.feasible) {
+      bd.push('<tr><td>Gross-up for overhead ' + pct(r.inputs.overhead) + ' + target margin ' + pct(r.inputs.target) + '</td><td>+' + esc(money(r.rawQuote - r.delivery, cur)) + '</td></tr>');
+      if (r.roundingAdded > 0.004) bd.push('<tr><td>Rounded up</td><td>+' + esc(money(r.roundingAdded, cur)) + '</td></tr>');
+      bd.push('<tr class="total"><td>Client quote total</td><td>' + esc(money(r.quote, cur)) + '</td></tr>');
+      bd.push('<tr><td>Payment processing / overhead (' + pct(r.inputs.overhead) + ')</td><td>−' + esc(money(r.fees, cur)) + '</td></tr>');
+      bd.push('<tr><td>Delivery cost</td><td>−' + esc(money(r.delivery, cur)) + '</td></tr>');
+      bd.push('<tr class="total"><td>Net profit on listed prices (' + pct(r.netMargin) + ')</td><td>' + esc(money(r.profit, cur)) + '</td></tr>');
+      if (r.hasFixedHours) {
+        bd.push('<tr><td>Estimated labour cost incl. buffer &amp; rush</td><td>' + esc(money(r.labourDelivery, cur)) + '</td></tr>');
+        bd.push('<tr class="total"><td>Net profit vs. labour cost of fixed-price work (' + pct(r.labourMargin) + ')</td><td>' + esc(money(r.labourProfit, cur)) + '</td></tr>');
+      }
+    } else {
+      bd.push('<tr class="total"><td>Client quote total</td><td>Not possible</td></tr>');
+    }
+    $("breakdown").querySelector("tbody").innerHTML = bd.join("");
+
+    var ms = r.milestones.map(function (m) {
+      return '<tr><td>' + esc(m.label) + ' <span class="hint">(' + pct(m.pct, 2).replace(/(\.\d*?)0+%$/, "$1%").replace(/\.%$/, "%") + ')</span></td><td>' + esc(r.feasible ? money(m.amount, cur) : "–") + '</td></tr>';
+    });
+    var msSum = r.milestones.reduce(function (a, m) { return a + cents(m.amount); }, 0) / 100;
+    ms.push('<tr class="total"><td>Total scheduled</td><td>' + esc(r.feasible ? money(msSum, cur) : "–") + '</td></tr>');
+    $("milestones").querySelector("tbody").innerHTML = ms.join("");
+    return r;
+  }
+
+  /* ---------- summaries ---------- */
+
+  function linesOf(text) { return String(text || "").split(/\r?\n/).map(function (s) { return s.replace(/^\s*[-*•]\s*/, "").trim(); }).filter(Boolean); }
+
+  function summaryMarkdown(r) {
+    var cur = r.currency, out = [];
+    out.push("# Scope quote" + (r.project ? ": " + r.project : ""));
+    if (r.client) out.push("**Client:** " + r.client);
+    out.push("");
+    out.push("## Deliverables");
+    out.push("| # | Deliverable | Pricing | Qty | Hours | Rate | Fixed price | Line total |");
+    out.push("|---|---|---|---|---|---|---|---|");
+    r.lines.forEach(function (l, i) {
+      out.push("| " + (i + 1) + " | " + mdCell(l.name) + " | " + (l.type === "hourly" ? "Hourly" : "Fixed") + " | " + num(l.qty) + " | " + (l.hours ? num(l.hours) : "–") + " | " + (l.type === "hourly" ? plainMoney(l.rate, cur) : "–") + " | " + (l.type === "fixed" ? plainMoney(l.amount, cur) : "–") + " | " + plainMoney(l.lineTotal, cur) + " |");
+    });
+    out.push("");
+    out.push("## Price");
+    out.push("- Base scope subtotal: " + plainMoney(r.base, cur));
+    out.push("- Scope-creep / revision buffer (" + pct(r.inputs.buffer) + "): " + plainMoney(r.bufferAmount, cur));
+    if (r.inputs.rush !== 1) out.push("- Rush multiplier (" + num(r.inputs.rush) + "×): +" + plainMoney(r.rushAmount, cur));
+    out.push("- **Client quote total: " + (r.feasible ? plainMoney(r.quote, cur) : "not possible") + "**");
+    out.push("");
+    if (r.feasible) {
+      out.push("## Payment schedule");
+      out.push("| Payment | Share | Amount |");
+      out.push("|---|---|---|");
+      r.milestones.forEach(function (m) { out.push("| " + m.label + " | " + pct(m.pct, 2).replace(/(\.\d*?)0+%$/, "$1%").replace(/\.%$/, "%") + " | " + plainMoney(m.amount, cur) + " |"); });
+      out.push("");
+    }
+    var inc = linesOf(r.included), exc = linesOf(r.excluded);
+    if (inc.length) { out.push("## Included"); inc.forEach(function (s) { out.push("- " + s); }); out.push(""); }
+    if (exc.length) { out.push("## Out of scope"); exc.forEach(function (s) { out.push("- " + s); }); out.push(""); }
+    out.push("_Estimate for discussion; final scope and price are confirmed in the statement of work._");
+    return out.join("\n");
+  }
+
+  function summaryText(r) {
+    var cur = r.currency, out = [];
+    out.push("SCOPE QUOTE" + (r.project ? ": " + r.project : ""));
+    if (r.client) out.push("Client: " + r.client);
+    out.push("");
+    out.push("Deliverables:");
+    r.lines.forEach(function (l, i) {
+      var d = l.type === "hourly" ? num(l.qty) + " x " + num(l.hours) + " h x " + plainMoney(l.rate, cur) : num(l.qty) + " x " + plainMoney(l.amount, cur) + " fixed";
+      out.push("  " + (i + 1) + ". " + l.name + " - " + d + " = " + plainMoney(l.lineTotal, cur));
+    });
+    out.push("");
+    out.push("Base scope subtotal: " + plainMoney(r.base, cur));
+    out.push("Scope-creep / revision buffer (" + pct(r.inputs.buffer) + "): " + plainMoney(r.bufferAmount, cur));
+    if (r.inputs.rush !== 1) out.push("Rush multiplier (" + num(r.inputs.rush) + "x): +" + plainMoney(r.rushAmount, cur));
+    out.push("CLIENT QUOTE TOTAL: " + (r.feasible ? plainMoney(r.quote, cur) : "not possible"));
+    if (r.feasible) {
+      out.push("");
+      out.push("Payment schedule:");
+      r.milestones.forEach(function (m) { out.push("  - " + m.label + " (" + pct(m.pct, 2).replace(/(\.\d*?)0+%$/, "$1%").replace(/\.%$/, "%") + "): " + plainMoney(m.amount, cur)); });
+    }
+    var inc = linesOf(r.included), exc = linesOf(r.excluded);
+    if (inc.length) { out.push(""); out.push("Included:"); inc.forEach(function (s) { out.push("  - " + s); }); }
+    if (exc.length) { out.push(""); out.push("Out of scope:"); exc.forEach(function (s) { out.push("  - " + s); }); }
+    out.push("");
+    out.push("Estimate for discussion; final scope and price are confirmed in the statement of work.");
+    return out.join("\n");
+  }
+
+  function internalSummary(r) {
+    // not used for client copy; kept for debugging/testing
+    return { profit: r.profit, netMargin: r.netMargin };
+  }
+
+  function exportObject() {
+    var s = readState();
+    return { schema: SCHEMA, version: VERSION, exportedAt: new Date().toISOString(), data: s };
+  }
+
+  function applyData(obj) {
+    var d = obj && obj.schema === SCHEMA ? obj.data : obj;
+    if (!d || typeof d !== "object" || !Array.isArray(d.items)) throw new Error("This doesn't look like a quote estimator JSON file.");
+    ["project", "client", "buffer", "overhead", "rush", "margin", "rate", "custom", "included", "excluded"].forEach(function (k) {
+      if (d[k] !== undefined && d[k] !== null) $(k).value = String(d[k]);
+    });
+    if (d.currency && Array.prototype.some.call($("currency").options, function (o) { return o.value === d.currency; })) $("currency").value = d.currency;
+    if (d.rounding !== undefined && Array.prototype.some.call($("rounding").options, function (o) { return o.value === String(d.rounding); })) $("rounding").value = String(d.rounding);
+    var split = d.split || "40/30/30";
+    var radios = document.querySelectorAll('input[name="ms"]');
+    var found = false;
+    for (var i = 0; i < radios.length; i++) { radios[i].checked = radios[i].value === split; if (radios[i].checked) found = true; }
+    if (!found) radios[1].checked = true;
+    items = d.items.slice(0, 200).map(newItem);
+    renderItems();
+    return render();
+  }
+
+  /* ---------- clipboard & files ---------- */
+
+  function setStatus(msg, isErr) { var s = $("status"); s.textContent = msg; s.style.color = isErr ? "#991b1b" : ""; }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text, label) {
+    window.__g01LastCopy = text;
+    var done = function (ok) { setStatus(ok ? label + " copied to clipboard." : "Copy isn't available here. Use Export JSON or select the text manually.", !ok); setTimeout(function () { setStatus(""); }, 3500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else { done(fallbackCopy(text)); }
+  }
+
+  function showJson(text) {
+    $("json-box").value = text; $("json-box").classList.add("show"); $("json-actions").style.display = "";
+  }
+
+  /* ---------- presets ---------- */
+
+  var PRESETS = {
+    freelance: { project: "Marketing website redesign", client: "Sample client", currency: "USD", rate: "85", buffer: "15", overhead: "3", rush: "1", margin: "30", rounding: "0.01", split: "40/30/30",
+      items: [
+        { name: "Discovery & sitemap", type: "hourly", qty: 1, hours: 6, rate: 85 },
+        { name: "UI design (5 page templates)", type: "hourly", qty: 1, hours: 18, rate: 85 },
+        { name: "Front-end build & CMS setup", type: "hourly", qty: 1, hours: 32, rate: 85 },
+        { name: "Launch, QA & handoff", type: "fixed", qty: 1, amount: 450, hours: 5 }
+      ],
+      included: "2 rounds of design revisions\nResponsive build\nBasic on-page SEO setup", excluded: "Copywriting and photography\nHosting and domain fees\nOngoing maintenance" },
+    agency: { project: "Brand identity sprint", client: "Sample client", currency: "USD", rate: "120", buffer: "20", overhead: "5", rush: "1", margin: "35", rounding: "50", split: "50/50",
+      items: [
+        { name: "Brand workshop & research", type: "hourly", qty: 1, hours: 10, rate: 120 },
+        { name: "Logo concepts (3 directions)", type: "hourly", qty: 1, hours: 24, rate: 140 },
+        { name: "Brand guidelines document", type: "hourly", qty: 1, hours: 16, rate: 110 },
+        { name: "Social media template kit", type: "fixed", qty: 1, amount: 900, hours: 8 }
+      ],
+      included: "3 logo directions, 2 revision rounds\nBrand guidelines PDF", excluded: "Trademark search or filing\nPrint production" },
+    rush: { project: "Rush landing page (5-day delivery)", client: "Sample client", currency: "USD", rate: "95", buffer: "10", overhead: "3.5", rush: "1.25", margin: "30", rounding: "10", split: "50/50",
+      items: [
+        { name: "Landing page design", type: "hourly", qty: 1, hours: 10, rate: 95 },
+        { name: "Build & form integration", type: "hourly", qty: 1, hours: 14, rate: 95 },
+        { name: "Analytics & conversion tracking setup", type: "fixed", qty: 1, amount: 300, hours: 3 }
+      ],
+      included: "Rush delivery within 5 business days\n1 revision round", excluded: "Ad campaign management" },
+    reset: { project: "", client: "", currency: "USD", rate: "85", buffer: "15", overhead: "3", rush: "1", margin: "30", rounding: "0.01", split: "40/30/30",
+      items: [ { name: "", type: "hourly", qty: 1, hours: "", rate: "" } ], included: "", excluded: "" }
+  };
+
+  function loadPreset(name) {
+    var p = PRESETS[name] || PRESETS.reset;
+    ["project", "client", "currency", "rate", "buffer", "overhead", "rush", "margin", "rounding", "included", "excluded"].forEach(function (k) { $(k).value = p[k]; });
+    $("custom").value = "";
+    var radios = document.querySelectorAll('input[name="ms"]');
+    for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === p.split;
+    items = p.items.map(newItem);
+    renderItems();
+    render();
+  }
+
+  /* ---------- events ---------- */
+
+  $("items-body").addEventListener("input", function (e) {
+    var t = e.target, tr = t.closest("tr");
+    if (!tr || !t.getAttribute("data-k")) return;
+    var i = Number(tr.getAttribute("data-index"));
+    items[i][t.getAttribute("data-k")] = t.value;
+    render();
+  });
+  $("items-body").addEventListener("change", function (e) {
+    var t = e.target, tr = t.closest("tr");
+    if (!tr) return;
+    var i = Number(tr.getAttribute("data-index"));
+    if (t.getAttribute("data-k") === "type") { items[i].type = t.value; renderItems(); render(); }
+  });
+  $("items-body").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-remove]");
+    if (!b) return;
+    var i = Number(b.closest("tr").getAttribute("data-index"));
+    items.splice(i, 1);
+    renderItems(); render();
+  });
+  $("add-item").addEventListener("click", function () { items.push(newItem()); renderItems(); render(); });
+
+  ["project", "client", "currency", "buffer", "overhead", "rush", "margin", "rate", "rounding", "custom", "included", "excluded"].forEach(function (k) {
+    $(k).addEventListener("input", render); $(k).addEventListener("change", render);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="ms"]'), function (r) { r.addEventListener("change", render); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (b) { b.addEventListener("click", function () { loadPreset(b.getAttribute("data-preset")); }); });
+
+  $("copy-md").addEventListener("click", function () { copyText(summaryMarkdown(render()), "Markdown summary"); });
+  $("copy-txt").addEventListener("click", function () { copyText(summaryText(render()), "Plain-text summary"); });
+  $("export-json").addEventListener("click", function () { showJson(JSON.stringify(exportObject(), null, 2)); setStatus("JSON exported below. Copy it or use Download JSON."); });
+  $("download-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(exportObject(), null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "quote-estimate" + ($("project").value ? "-" + $("project").value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setStatus("JSON file downloaded.");
+  });
+  $("import-json").addEventListener("click", function () { $("import-file").click(); showJson($("json-box").value); $("json-box").placeholder = "Or paste JSON here and click Apply JSON from box"; setStatus("Pick a JSON file, or paste JSON into the box and click Apply."); });
+  $("import-file").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { applyData(JSON.parse(String(reader.result))); setStatus("Imported " + f.name + "."); }
+      catch (err) { setStatus("Import failed: " + err.message, true); }
+    };
+    reader.readAsText(f);
+    e.target.value = "";
+  });
+  $("apply-json").addEventListener("click", function () {
+    try { applyData(JSON.parse($("json-box").value)); setStatus("JSON applied."); }
+    catch (err) { setStatus("Couldn't apply JSON: " + err.message, true); }
+  });
+  $("hide-json").addEventListener("click", function () { $("json-box").classList.remove("show"); $("json-actions").style.display = "none"; });
+  $("print-btn").addEventListener("click", function () { window.print(); });
+
+  window.G01QuoteEstimator = { calculate: calculate, summaryMarkdown: summaryMarkdown, summaryText: summaryText, splitCents: splitCents, exportObject: exportObject, applyData: applyData, render: render, loadPreset: loadPreset, internalSummary: internalSummary };
+
+  loadPreset("freelance");
+})();
+</script>
+</body>
+</html>
